@@ -1,0 +1,117 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include<iostream>
+#include<cstring> 
+using namespace std;
+class Drona {
+    private: 
+    static int numarDrone;
+    const int idDrona;
+    int minuteZbor; 
+    float vitezaMaxima;
+    char* model; 
+    public: 
+    Drona() : idDrona(++numarDrone){ 
+        this->model=new char[strlen("Necunoscut")+1];
+        strcpy(this->model, "Necunoscut");
+        this->minuteZbor=0;
+        this->vitezaMaxima=0;
+    }
+    Drona(const char* model, int minuteZbor, float vitezaMaxima) : idDrona(++numarDrone){ 
+        if(model!=nullptr && strlen(model)>0){ 
+            this->model=new char[strlen(model)+1];
+            strcpy(this->model, model);
+        } else { 
+            this->model=new char[strlen("Necunoscut")+1];
+            strcpy(this->model, "Necunoscut");
+        }
+     if(minuteZbor>0)
+        this->minuteZbor=minuteZbor;
+     else 
+        this->minuteZbor=0;
+     if(vitezaMaxima>0)
+        this->vitezaMaxima=vitezaMaxima;
+     else
+        this->vitezaMaxima=0;
+    }
+    ~Drona(){ 
+        delete[] this->model; 
+    }
+    Drona(const Drona& d) : idDrona(++numarDrone){ 
+        this->model=new char[strlen(d.model)+1];
+        strcpy(this->model, d.model);
+        this->minuteZbor=d.minuteZbor;
+        this->vitezaMaxima=d.vitezaMaxima;
+    }
+    Drona& operator=(const Drona& d){ 
+        if(this!=&d){ 
+            delete[] this->model; 
+            this->model=new char[strlen(d.model)+1];
+            strcpy(this->model, d.model); 
+            this->minuteZbor=d.minuteZbor; 
+            this->vitezaMaxima=d.vitezaMaxima;
+        }
+        return* this;
+    }
+    friend ostream& operator<<(ostream& out, const Drona& d){ 
+        out<<d.idDrona<<" - "<<d.model<<" - "<<d.minuteZbor<<" - "<<d.vitezaMaxima;
+        return out;
+    }
+    bool poateZbura (int minuteZbor) const {
+        return minuteZbor <= this->minuteZbor; 
+    }
+    bool operator>(const Drona& d) const { 
+        return this->vitezaMaxima>d.vitezaMaxima;
+    }
+    bool operator+(const Drona& d) const { 
+        return this->minuteZbor+d.minuteZbor; 
+    }
+    const char* getModel() const {
+        return this->model;
+    }
+    void setModel(const char* model) {
+        if (model != nullptr && strlen(model) > 0) {
+            delete[] this->model;
+            this->model = new char[strlen(model) + 1];
+            strcpy(this->model, model);
+        }
+    }
+    int getMinuteZbor() const {
+        return this->minuteZbor;
+    }
+     void setMinuteZbor(int minuteZbor) {
+        if (minuteZbor > 0)
+            this->minuteZbor = minuteZbor;
+    }
+};
+int Drona::numarDrone=0;
+int main() { 
+    Drona d1;
+    cout<<d1<<endl; 
+    Drona d2("Neo AV", 128, 2.8f);
+    cout<<d2<<endl;
+    Drona d3("Avata RX", -5, -1.5f);
+    cout<<d3<<endl;
+    Drona d4=d2;
+    cout<<d4<<endl;
+    cout<<d2.getModel()<<", "<<d2.getMinuteZbor()<<endl;
+    d2.setModel("Mavic 4 Pro");
+    d2.setMinuteZbor(60);
+    cout<<d2<<endl;
+    cout<<d4<<endl;
+    Drona d5;
+    d5=d2;
+    cout<<d5<<endl;
+    d5=d5;
+    cout<<d5<<endl;
+    if(d2.poateZbura(100))
+        cout<<"Se poate zbura cu d2"<<endl;
+    else
+        cout<<"Nu se poate zbura cu d2"<<endl;
+    Drona d6("Energy", 64, 3.5f);
+    if(d2>d6)
+        cout<<"d2 are viteza maxima mai mare."<<endl; 
+    else 
+        cout<<"d2 nu are viteza maxima mai mare."<<endl;
+        cout<<d2+d6<<endl;
+    }
+

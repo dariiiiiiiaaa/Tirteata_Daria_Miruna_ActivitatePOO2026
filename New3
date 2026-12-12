@@ -1,0 +1,129 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include<iostream>
+#include<cstring> 
+using namespace std; 
+class Camera { 
+    private: 
+    static int numarCamere; 
+    const int idCamera; 
+    int numarPaturi;
+    float pretNoapte; 
+    char* denumire;
+    public: 
+    Camera():idCamera(++numarCamere){ 
+        this->denumire=new char[strlen("Necunoscut")+1];
+        strcpy(this->denumire, "Necunoscut");
+        this->numarPaturi=0;
+        this->pretNoapte=0;
+    }
+    Camera(const char* denumire, int numarPaturi, float pretNoapte):idCamera(++numarCamere){ 
+        if(denumire!=nullptr && strlen(denumire)>0){ 
+            this->denumire=new char[strlen(denumire)+1];
+            strcpy(this->denumire, denumire);
+        } else {
+            this->denumire=new char[strlen("Necunoscut")+1];
+            strcpy(this->denumire, "Necunoscut");
+        }
+    if(numarPaturi>0)
+        this->numarPaturi=numarPaturi;
+    else
+        this->numarPaturi=0;
+    if(pretNoapte>0)
+        this->pretNoapte=pretNoapte;
+    else
+        this->pretNoapte=0;
+    }
+    ~Camera(){
+        delete[] this->denumire;
+    }
+    Camera(const Camera& c):idCamera(++numarCamere){ 
+        this->denumire=new char[strlen(c.denumire)+1];
+        strcpy(this->denumire, c.denumire);
+        this->numarPaturi=c.numarPaturi;
+        this->pretNoapte=c.pretNoapte;
+    }
+    Camera& operator=(const Camera& c){ 
+        if(this!=&c){
+            delete[] this->denumire;
+            this->denumire=new char[strlen(c.denumire)+1];
+            strcpy(this->denumire, c.denumire);
+            this->numarPaturi=c.numarPaturi;
+            this->pretNoapte=c.pretNoapte;
+        }
+        return* this;
+    }
+    friend ostream& operator<<(ostream& out, const Camera& c){ 
+        out<<c.idCamera<<" | "<<c.denumire<<" | "<<c.numarPaturi<<" | "<<c.pretNoapte;
+        return out;
+    }
+    bool incapeGrupul(int persoane) const { 
+        return persoane<=this->numarPaturi;
+    }
+    bool operator==(const Camera& c) const { 
+        return strcmp(this->denumire, c.denumire)==0;
+    }
+    float operator+(const Camera& c) const {
+    return this->pretNoapte + c.pretNoapte;
+    }
+    int getNumarPaturi() const { 
+        return this->numarPaturi;
+    }
+    void setNumarPaturi(int numarPaturi){ 
+        if(numarPaturi>0)
+        this->numarPaturi=numarPaturi;
+    }
+    const char* getDenumire() const { 
+        return this->denumire;
+    }
+    void setDenumire(const char* denumire){ 
+        if(denumire!=nullptr && strlen(denumire)>0){ 
+            delete[] this->denumire;
+            this->denumire=new char[strlen(denumire)+1];
+            strcpy(this->denumire, denumire);
+        }
+    }
+};
+int Camera::numarCamere=0;
+int main()
+{
+    Camera c1;
+    cout<<c1<<endl;
+    Camera c2("Deluxe", 2, 300.5f);
+    cout<<c2<<endl;
+    Camera c3("Single", 3, 200.5f);
+    cout<<c3<<endl;
+    Camera c4=c2;
+    cout<<c4<<endl;
+    cout<<c2.getDenumire()<<", "<<c2.getNumarPaturi()<<endl;
+    c2.setDenumire("Deluxe Double");
+    c2.setNumarPaturi(2);
+    cout<<c2<<endl;
+    cout<<c4<<endl;
+    Camera c5;
+    c5=c2;
+    cout<<c5<<endl;
+    c5=c5;
+    cout<<c5<<endl;
+    if(c2.incapeGrupul(3))
+        cout<<"Incape grupul."<<endl;
+    else
+        cout<<"Nu incape grupul."<<endl;
+    Camera c6("Triple", 3, 350.5f);
+ if(c2.incapeGrupul(2))
+    cout<<"Incape grupul de 2."<<endl;
+else 
+    cout<<"Nu nincape grupuul de 2."<<endl;
+Camera c7("", -5, -1.5f);
+    cout<<c7<<endl;
+ if(c2==c4)
+    cout<<"c2 si c4 au aceeasi denumire."<<endl;
+else
+    cout<<"c2 si c4 au denumiri diferite."<<endl;
+
+if(c2==c3)
+    cout<<"c2 si c3 au aceeasi denumire."<<endl;
+else
+    cout<<"c2 si c3 au denumiri diferite."<<endl;
+
+    return 0;
+}  

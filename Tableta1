@@ -1,0 +1,132 @@
+```cpp
+#define _CRT_SECURE_NO_WARNINGS
+#include<iostream>
+#include<cstring>
+using namespace std;
+class Tableta { 
+    private: 
+    static int numarTablete; 
+    const int idTableta;
+    int spatiuMemorie;
+    float putereProcesor;
+    char* model;
+    public: 
+    ///constructor fara parametri
+    Tableta() : idTableta(++numarTablete){ 
+        this->model=new char[strlen("Necunoscut")+1];
+        strcpy(this->model, "Necunoscut");
+        this->spatiuMemorie=0; 
+        this->putereProcesor=0; 
+    }
+    ///constructor cu parametri 
+    Tableta(const char* model, int spatiuMemorie, float putereProcesor) : idTableta(++numarTablete){
+        if(model!=nullptr && strlen(model)>0){ 
+            this->model=new char[strlen(model)+1];
+            strcpy(this->model, model);
+        } else {
+            this->model=new char[strlen("Necunoscut")+1];
+            strcpy(this->model, "Necunoscut");
+        }
+    if(spatiuMemorie>0)
+          this->spatiuMemorie=spatiuMemorie;
+    else 
+          this->spatiuMemorie=0;
+    if(putereProcesor>0)
+          this->putereProcesor=putereProcesor;
+    else 
+          this->putereProcesor=0;
+    }
+    ///destructor 
+    ~Tableta(){
+        delete[] this->model;
+    }
+    ///constructor de copiere 
+    Tableta(const Tableta& t) : idTableta(++numarTablete){
+        this->model=new char[strlen(t.model)+1];
+        strcpy(this->model, t.model);
+        this->spatiuMemorie=t.spatiuMemorie;
+        this->putereProcesor=t.putereProcesor;
+    }
+    ///operatorul= 
+    Tableta& operator=(const Tableta& t){ 
+        if(this!=&t){ 
+            delete[] this->model;
+            this->model=new char[strlen(t.model)+1];
+            strcpy(this->model, t.model);
+            this->spatiuMemorie=t.spatiuMemorie;
+            this->putereProcesor=t.putereProcesor;
+        }
+        return *this;
+    }
+    ///operator<< 
+    friend ostream& operator<<(ostream& out, const Tableta& t ){ 
+        out<<t.idTableta<<" - "<<t.model<<" - "<<t.spatiuMemorie<<" - "<<t.putereProcesor; 
+        return out; 
+    }
+    bool poateFiInstalata(int spatiuNecesar) const {
+        return spatiuNecesar <= this->spatiuMemorie;
+    }
+    ///operator> 
+    bool operator>(const Tableta& t) const { 
+        return this->putereProcesor>t.putereProcesor;
+        }
+    ///operator+ 
+    int operator+(const Tableta& t) const { 
+        return this->spatiuMemorie+t.spatiuMemorie;
+    const char* getModel() const {
+        return this->model;
+    }
+    void setModel(const char* model) {
+        if (model != nullptr && strlen(model) > 0) {
+            delete[] this->model;
+            this->model = new char[strlen(model) + 1];
+            strcpy(this->model, model);
+        }
+    }
+    int getSpatiuMemorie() const {
+        return this->spatiuMemorie;
+    }
+     void setSpatiuMemorie(int spatiuMemorie) {
+        if (spatiuMemorie > 0)
+            this->spatiuMemorie = spatiuMemorie;
+    }
+};
+
+    int Tableta::numarTablete=0;
+    int main() { 
+        Tableta t1;
+        cout<<t1<<endl;
+        Tableta t2("Apple iPad", 128, 2.8f);
+        cout<<t2<<endl;
+        Tableta t3("", -5, -1.5f);
+        cout<<t3<<endl;
+        Tableta t4=t2;
+        cout<<t4<<endl;
+        cout<<t2.getModel()<<", "<<t2.getSpatiuMemorie()<<endl;
+        t2.setModel("Samsung");
+        t2.setSpatiuMemorie(256);
+        cout<<t2<<endl;
+        cout<<t4<<endl;
+        Tableta t5;
+        t5=t2;
+        cout<<t5<<endl;
+        t5=t5;
+        cout<<t5<<endl;
+    if(t2.poateFiInstalata(100))
+        cout<<"Sev poate instala pe t2"<<endl;
+    else
+        cout<<"Nu se poate instala pe t2"<<endl;
+    Tableta t6("Huawei", 64, 3.5f);
+    if(t2>t6)
+        cout<<"t2 are procesorul mai puternic"<<endl; 
+    else 
+        cout<<"t2 nu are procesorul mai puternic"<<endl;
+        cout<<t2+t6<<endl;
+    }
+
+
+
+
+
+
+```
