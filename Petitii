@@ -1,0 +1,224 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include<iostream>
+#include<fstream>
+#include<cstring>
+#include<string>
+#include<vector>
+#include<map>
+using namespace std; 
+
+class Petitie { 
+    private: 
+    static int numarPetitii;
+    const int idPetitie;
+    string solicitant;
+    string categorie;
+    int zileDeLaDepunere;
+    bool rezolvata;
+    char* descriere;
+    public: 
+    Petitie():idPetitie(++numarPetitii){ 
+        this->solicitant="Anonim";
+        this->categorie="Necunoscuta"; 
+        this->zileDeLaDepunere=0; 
+        this->rezolvata=false;
+        this->descriere=new char[strlen("Fara descriere.")+1];
+        strcpy(this->descriere, "Fara descriere.");
+    }
+    Petitie(string solicitant, string categorie, int zileDeLaDepunere, const char* descriere):idPetitie(++numarPetitii){
+    if(solicitant.size()>0)
+        this->solicitant=solicitant;
+    else
+        this->solicitant=0;
+    if(categorie.size()>0)
+        this->categorie=categorie;
+    else 
+        this->categorie=0;
+    if(zileDeLaDepunere>0)
+        this->zileDeLaDepunere=zileDeLaDepunere;
+    else 
+        this->zileDeLaDepunere=0;
+    this->rezolvata=false;
+    if(descriere!=nullptr && strlen[(descriere)+1]){
+        this->descriere=new char[strlen(strlen)+1];
+        strcpy(this->descriere, descriere);
+    }
+    else {
+        this->descriere=new char[strlen("Fara descriere")+1];
+        strcpy(this->descriere, "Fara descriere");
+    }  
+ }
+ virtual ~Petitie(){
+    delete[] this->descriere;
+ }
+ Petitie(const Petitie& p):idPetitie(++numarPetitii){ 
+    this->solicitant=p.solicitant;
+    this->categorie=p.categorie;
+    this->zileDeLaDepunere=p.zileDeLaDepunere;
+    this->rezolvata=p.rezolvata;
+    this->descriere=new char[strlen(p.descriere)+1];
+    strcpy(this->descriere, p.descriere);
+ }
+ Petitie& operator=(const Petitie& p){
+    if(this!=&p){
+        delete[] this->descriere;
+        this->solicitant=p.solicitant;
+        this->categorie=p.categorie; 
+        this->zileDeLaDepunere=p.zileDeLaDepunere;
+        this->rezolvata=p.rezolvata;
+        this->descriere=new char[strlen(p.descriere)+1];
+        strcpy(this->descriere, p.descriere);
+    }
+    return* this; 
+ }
+string getCategorie() const { 
+    return this->categorie;
+}
+void setCategorie(string categorie){ 
+if(categorie.size()>0)
+    this->categorie=categorie;
+}
+int getZileDeLaDepunere() const {
+    return this->zileDeLaDepunere;
+}
+void setZileDeLaDepunere(int zileDeLaDepunere){ 
+if(zileDeLaDepunere>=0)
+    this->zileDeLaDepunere=zileDeLaDepunere;
+}
+bool operator!() const { 
+    return !this->rezolvata && this->zileDeLaDepunere>this->termenEgal;
+}
+Petitie&  operator~(){
+    this->rezolvata=true;
+    return* this;
+}
+virtual int termenEgal() const override{
+    return 30;
+}
+virtual void afiseazaTip() const{
+    cout<<"Petitie obisnuita"<<endl;
+}
+friend ostream& operator<<(ostream& out, const Petitie& p){
+    out<<p.solicitant<<endl;
+    out<<p.categorie<<endl;
+    out<<p.descriere<<endl;
+    out<<p.zileDeLaDepunere<<endl;
+    out<<p.rezolvata<<endl;
+    return out;
+}
+friend istream& operator>>(istream& in, Petitie& p){ 
+    char buffer[200];
+    in>>ws;
+    getline(in, p.solicitant);
+    getline(in, p.categorie);
+    in.getline(buffer, 200);
+    delete[] p.descriere;
+    p.descriere=new char[strlen(buffer)+1];
+    strcpy(p.descriere, buffer);
+    in>>p.zileDeLaDepunere;
+    in>>p.rezolvata;
+    return in;
+}
+};
+int Petitie::numarPetitii=0;
+class PetitieUrgenta:public Petitie{ 
+    private:
+    int prioritate;
+    public: 
+    PetitieUrgenta():Petitie(){ 
+        this->prioritate=1;
+    }
+    PetitieUrgenta(string solicitant, string categorie, int zileDeLaDepunere, const char* descriere, int prioritate):Petitie(solicitant, categorie, zileDeLaDepunere, descriere){
+        if(prioritate>=1 && prioritate<=5)
+          this->prioritate=prioritate;
+        else  
+          this->prioritate=1;
+    }
+    PetitieUrgenta(const PetitieUrgenta& p):Petitie(p){
+        this->prioritate=p.prioritate;
+    }
+    PetitieUrgenta& operator=(const PetitieUrgenta& p){
+        if(this!=&p){
+            Petitie::operator=(p);
+            this->prioritate=p.prioritate;
+        }
+        return* this;
+    }
+    int termenLegal() const override{ 
+        return 10;
+    }
+    void afiseazaTip() const override{
+        cout<<"Petitie urgenta, prioritate "<<this->prioritate<<endl;
+    }
+    friend ostream& operator<<(ostream& out, const PetitieUrgenta& p){
+        out<<(const Petitie&)p;
+        out<<p.prioritate<<endl;
+        return out;
+    }
+};
+int main(){
+    Petitie p1;
+    cout<<p1<<endl;
+    Petitie p2("Ionescu Ana", "Mediu", "Gunoi neridicat", 45);
+    cout<<p2<<endl;
+    Petitie p3("", "", nullptr, -5);
+    cout<<p3<<endl;
+    Petitie p4=p2;
+    cout<<p4<<endl;
+    p2.setCategorie("Transport");
+    p2.setZileDeLaDepunere(50);
+    cout<<p2.getCategorie()<<", "<<p2.getZileDeLaDepunere()<<endl;
+    cout<<p4.getCategorie()<<endl;
+    Petitie p5;
+    p5=p2;
+    cout<<p5<<endl;
+    p5=p5;
+    cout<<p5<<endl;
+if(!p2)
+    cout<<"p2 nu are raspuns si a depasit termenul"<<endl;
+else
+    cout<<"p2 este in termen sau rezolvata"<<endl;
+Petitie p6("Popa Ion", "Transport", "Statie lipsa", 40);
+if(!p6)
+    cout<<"p6 nu are raspuns si a depasit termenul"<<endl;
+else 
+    cout<<"p6 este in termen sau rezolvata"<<endl;
+ ~p2;
+if (!p2)
+    cout << "p2 nu are raspuns si a depasit termenul" << endl;
+else
+    cout << "p2 este in termen sau rezolvata" << endl;
+ofstream fout("petitii.txt"); 
+fout<<p2;
+fout<<p6;
+fout.close();
+ifstream fin("petitii.txt");
+if(!fin){
+    cout<<"Nu s-a putut deschide fisierul"<<endl;
+    return 1;
+}
+Petitie p7, p8; 
+fin>>p7;
+fin>>p8;
+fin.close();
+cout<<p7<<endl;
+cout<<p8<<endl;
+PetitieUrgenta u1("Radu Mihai", "Mediu", "Copac cazut", 12, 4);
+cout<<u1<<endl;
+Petitie* v[2];
+v[0]=new Petitie("Dumitru Elena", "Educatie", "Scoala fara caldura", 12);
+v[1]=new PetitieUrgenta("Radu Mihai", "Mediu", "Copac cazut", 12, 4);
+for(int i=0;i<2;i++){
+    v[i]->afiseazaTip();
+    cout<<"Termen legal: "<<v[i]->termenLegal()<<"zile"<<endl;
+if(!(*v[i]))
+    cout<<"Fara raspuns si peste termen"<<endl;
+else
+    cout<<"In termen sau rezolvata"<<endl;
+for(int i=0;i<2;i++)
+delete v[i];
+return 0;
+}
+
+
+}

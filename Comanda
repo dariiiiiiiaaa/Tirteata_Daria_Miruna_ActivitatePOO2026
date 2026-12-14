@@ -1,0 +1,213 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include<iostream>
+#include<fstream>
+#include<cstring>
+#include<string>
+#include<vector>
+using namespace std; 
+class Comanda {
+     private: 
+     static int numarComenzi;
+     const int idComanda; 
+     string nume;
+     int numarZilePlasare;
+     bool livrata;
+     char* adresaLivrare;
+     public: 
+     Comanda():idComanda(++numarComenzi){ 
+        this->nume="Necunoscut";
+        this->numarZilePlasare=0;
+        this->livrata=false;
+        this->adresaLivrare=new char[strlen("Fara adresa")+1];
+        strcpy(this->adresaLivrare, "Fara adresa");
+     }
+     Comanda(string nume, int numarZilePlasare, bool livrata, char* adresaLivrare):idComanda(++numarComenzi){
+    if(nume.size()>0)
+        this->nume=nume;
+    else
+        this->nume=0;
+     if(numarZilePlasare.size()>0)
+        this->numarZilePlasare=numarZilePlasare;
+    else
+        this->numarZilePlasare=0;
+    this->livrata=false;
+    if(adresaLivrare!=nullptr && strlen[(adresaLivrare)+1]){
+        this->adresaLivrare=new char[strlen(adresaLivrare)+1];
+        strcpy(this->adresaLivrare, adresaLivrare);
+    }
+    else { 
+        this->adresaLivrare=new char[strlen("Fara adresa")+1];
+        strcpy(this->adresaLivrare, "Fara adresa");
+    }
+ }
+ virtual ~Comanda(){
+    delete[] this->adresaLivrare;
+ }
+ Comanda(const Comand& c):idComanda(++numarComenzi){
+    this->nume=c.nume;
+    this->numarZilePlasare=c.numarZilePlasare;
+    this->livrata=c.livrata;
+    this->adresaLivrare=new char[strlen(c.adresaLivrare)+1];
+    strcpy(this->adresaLivrare, c.adresaLivrare);
+ }
+ Comanda& operator=(const Comanda& c){
+    if(this!=&c){
+        delete[] this->adresaLivrare;
+        this->nume=c.nume;
+        this->numarZilePlasare=c.numarZilePlasare;
+        this->livrata=c.livrata;
+        this->adresaLivrare=new char[strlen(c.adresaLivrare)+1];
+        strcpy(this->adresaLivrare, c.adresaLivrare);
+    }
+    return* this;
+ }
+ string getNume() const{ 
+    return this->nume;
+ }
+ void setNume(string nume){
+    if(nume.size()>0)
+    this->nume=nume;
+ }
+ int getNumarZilePlasare() const {
+    return this->numeZilePlasare;
+ }
+ void setNumarZilePlasare(int numarZilePlasare){
+    if(numarZilePlasare>=0)
+    this->numarZilePlasare=numarZilePlasare;
+ }
+ bool operator!() const { 
+    return !this->livrata && this->numarZileaPlasare>this->termenEgal;
+}
+Comanda&  operator~(){
+    this->livrata=true;
+    return* this;
+}
+virtual int termenLivrare() const {
+    return 7;
+}
+virtual void afiseazaTip() const {
+    cout << "Comanda obisnuita" << endl;
+}
+friend ostream& operator<<(ostream& out, const Comanda& c){
+    out<<c.nume<<endl;
+    out<<c.numarZilePlasare<<endl;
+    out<<c.livrata<<endl;
+    out<<c.adresaLivrare<<endl;
+    return out;
+}
+friend istream& operator>>(istream& in, const Comanda& c){
+    char buffer[200];
+    in>>ws;
+    getline(in, p.nume);
+    getline(in, p.numarZilePlasare);
+    in.getline(buffer, 200);
+    delete[] p.adresaLivrare;
+    p.adresaLivrare=new char[strlen(buffer)+1];
+    strcpy(p.adresaLivrare, buffer);
+    in>>p.numarZilePlasare;
+    in>>p.livrata;
+    return in;
+}
+};
+int Comanda::numarComenzi=0;
+class ComandaExpres:public Comanda { 
+  private: 
+  float taxaExpres;
+  public: 
+   ComandaExpres():Comanda(){ 
+        this->taxaExpres=0;
+    }
+    ComandaExpres(string nume, int numarZilePlasare, float taxaExpres, bool livrata, const char* adresaLivrare):Comanda(nume, adresaLivrare, numarZilePlasare){ 
+        if(taxaExpres>=0)
+           this->taxaExpres=taxaExpres;
+        else
+           this->taxaExpres=0;
+    }
+    ComandaExpres(const ComandaExpres& c):Comanda(c){
+        this->taxaExpres=c.taxaExpres;
+    }
+    ComandaExpres& operator=(const ComandaExpres& c){
+        if(this!=&c){
+            Comanda::operator=(c);
+            this->taxaExpres=c.taxaExpres;
+        }
+        return* this;
+    }
+    int termenLivrare() const override{ 
+        return 2;
+    }
+    void afiseazaTip() const override{ 
+        cout<<"Comanda expres, taxa"<<this->taxaExpres<<endl;
+    }
+    friend ostream& operator<<(ostream& out, const ComandaExpres& c){
+        out<<(const Comanda&)c;
+        out<<c.taxaExpres<<endl;
+        return out;
+    }
+};
+int main(){
+    Comanda c1;
+    cout<<c1<<endl;
+    Comanda c2("Ion Radu", "Unirii 10", 9);
+    cout<<c2<<endl;
+    Comanda c3(" ", nullptr, -5);
+    cout<<c3<<endl;
+    Comanda c4=c2;
+    cout<<c4<<endl;
+    cout<<c2.getNume()<<", "<<c2.getNumarZilePlasare<<endl;
+    cout<<c4.getNume()<<endl;
+    Comanda c5;
+    c5=c2;
+    cout<<c5<<endl;
+    c5=c5;
+    cout<<c5<<endl;
+if(!c2)
+    cout<<"c2 este nelivrata si a depasit termenul."<<endl;
+else
+    cout<<"c2 este in termen sau livrata."<<endl;
+Comanda c6("Dan Popa", "Str. Mare 5", 3);
+if(!c6)
+    cout<<"c6 este nelivrata si a depasit termenul."<<endl;
+else
+    cout<<"c6 este in termen sau livrata."<<endl;
+~c2;
+if(!c2)
+    cout<<"c2 este nelivrata si a depasit termenul."<<endl;
+else
+    cout<<"c2 este in termen sau livrata."<<endl;
+ofstream fout("comenzi.txt");
+fout<<c2;
+fout<<c6;
+fout.close();
+ifstream fin("comenzi.txt");
+if(!fin){
+    cout<<"Nu s-a putut deschide fisierul."<<endl;
+    return 1;
+}
+Comanda c7, c8;
+fin>>c7;
+fin>>c8;
+fin.close();
+cout<<c7<<endl;
+cout<<c8<<endl;
+ComandaExpres e1("Ana Pop", "Str. Florilor 3", 4, 15.5f);
+    cout << e1 << endl;
+
+    Comanda* v[2];
+    v[0] = new Comanda("Ion Radu", "Bd. Unirii 10", 4);
+    v[1] = new ComandaExpres("Ana Pop", "Str. Florilor 3", 4, 15.5f);
+
+    for (int i = 0; i < 2; i++) {
+        v[i]->afiseazaTip();
+        cout << "Termen livrare: " << v[i]->termenLivrare() << " zile" << endl;
+        if (!(*v[i]))
+            cout << "Nelivrata si peste termen" << endl;
+        else
+            cout << "In termen sau livrata" << endl;
+    }
+    for (int i = 0; i < 2; i++)
+        delete v[i];
+
+    return 0;
+
+}

@@ -1,0 +1,176 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include<iostream>
+#include<cstring>
+#include<string> 
+class Pacient { 
+    private:
+    static int numarPacienti; 
+    const int idPacient;
+    int numarAnalize;
+    char* nume;
+    double* valori;
+    public:
+    Pacient():idPacient(++numarPacienti){
+        this->numarAnalize;
+        this->nume=new char[strlen("Necunoscute")+1];
+        strcpy(this->nume, "Necunoscut");
+        this->valori=nullptr;
+    }
+    Pacient(const char* nume, int numarAnalize, double* valori):idPacient(++numarPacienti){ 
+        if(nume!=nullptr && strlen(nume)>0){
+            this->new char[strlen(nume)+1];
+            strcpy(this->nume, nume);
+        }
+        else{
+            this->new char[strlen("Necunoscut")+1];
+            strcpy(this->nume, "Necunoscut");
+        }
+        if(numarAnalize>0 && valori!=nullptr){ 
+            this->numarAnalize=numarAnalize;
+            this->valori=new double[numarAnalize];
+            for(int i=0;i<numarAnalize;i++){
+                if(valori[i]>0)
+                  this->valori[i]=valori[i];
+                else
+                  this->valori[i]=0;
+            }
+            else{ 
+                this->numarAnalize=0;
+                this->valori=nullptr;
+            }
+        }
+    }
+    ~Pacient(){
+        delete[] this->nume;
+        delete[] this->valori;
+    }
+    Pacient(const Pacient& p):idPacient(++numarPacienti){
+        this->nume=new char[strlen(p.nume)+1];
+        strcpy(this->nume, p.nume);
+        this->numarAnalize=p.numarAnalize;
+        if(p.valori!=nullptr){ 
+            this->valori=new double[p.numarAnalize];
+            for(int i=0;i<p.numarAnalize;i++)
+                this->valori[i]=valori[i];
+        }
+        else {
+            this->valori[i]=nullptr;
+        }
+    }
+    Pacient& operator=(const Pacient& p){ 
+        if(this!=&p){
+            delete[] this->nume;
+            delete[] this->valori;
+            this->nume=new char[strlen(p.numarAnalize)+1];
+            strcpy(this->nume, p.nume);
+            this->numarAnalize=numarAnalize;
+            if(p.valori!=nullptr){
+                this->valori=new double[p.numarAnalize];
+                for(int i=0;i<p.numarAnalize;i++)
+                this->valori[i]=p.valori[i];
+            }
+            else {
+                this->valori[i]=nullptr;
+            }
+        }
+        return* this;
+    }
+    friend ostream& operator<<(ostream& out, const Pacient& p){
+        out<<p.idPacient<<" - "<<p.nume<<" - "<<p.numarAnalize<<"analize: ";
+        double suma=0;
+        for(int i=0;i<p.numarAnalize;i++){
+            out<<" "<<p.valori[i];
+            suma+=p.valori[i];
+        }
+        double media=0;
+        if(p.numarAnalize>0)
+        media=suma/p.numarAnalize;
+    out<<" | media: "<<media;
+    return out;
+    }
+    friend istream& operator>>(istream& in, const Pacient& p){
+        char buffer[100];
+        in>>buffer;
+        p.nume=new char[strlen(buffer)+1];
+        strcpy(p.nume, buffer);
+         in>>a.numarAnalize;
+        if(a.numarAnalize<0)
+           a.numarAnalize=0;
+        delete[] a.valori;
+        a.valori=new double[a.numarAnalize];
+        for(int i=0;i<a.numarAnalize;i++)
+            in>>a.valori[i];
+        return in;
+    }
+    double operator[](int index) const {
+    if(index<0 || index>=numarAnalize)
+           return -1;
+    return valori[index]; 
+    }
+    double operator()(int st, int dr) const {
+    if (st < 0 || dr >= numarAnalize || st > dr)
+        return -1;
+    double maxim=valori[st];
+    for(int i=st+1;i<=dr;i++){
+        if(valori[i]>maxim)
+        maxim=valori[i];
+    }
+    return maxim;
+    }
+    operator double() const{ 
+        if(numarAnalize==0)
+        return 0; 
+    double suma=0; 
+    for(int i=0;i<numarAnalize;i++)
+        suma+=valori[i];
+    return suma/numarAnalize;
+    }
+    Pacient& operator+=(double valoareNoua){ 
+        double* aux=new double[numarAnalize+1];
+        for(int i=0;i<numarAnalize;i++)
+        aux[i]=valori[i];
+        if(ValoareaNoua>0)
+           aux[numarAnalize]=valoareNoua;
+        else 
+           aux[numarAnalize]=1;
+    delete[] this->valori;
+    valori=aux;
+    numarAnalize++;
+    return *this;
+    }
+    Pacient operator+(double valoareNoua) const  {
+        Pacient rez(*this);
+        rez+=valoareNoua;
+        return rez;
+    }
+ };
+ int Pacient::numarPacienti=0; 
+ int main(){ 
+    double p[]={ 11. 5, -2, 11.4};
+    Pacient p1;
+    cout<<p1<<endl;
+    Pacient p2("Ionescu", 3, p);
+    cout<<p2<<endl;
+    Pacient p3("", -2, nullptr); 
+    cout<<p3<<endl;
+    Pacient p4=p2;
+    cout<<p4<<endl;
+    Pacient p5; 
+    p5=p2;
+    cout<<p5<<endl;
+    p5=p5;
+    cout<<p5<<endl;
+    cin>>a1;
+    cout<<a1<<endl;
+    cout<<"p2[1]= "<<p2[1]<<endl;
+    cout<<"p2[99]= "<<p2[99]<<endl;
+    cout<<"p2(0, 1)= "<<p2(0, 1)<<endl;
+    cout<<"p2(1, 9)= "<<p2(1, 9)<<endl;
+    cout<<"Timp alocat p2= "<<(double)p2<<endl;
+    p2+=10.5;
+    cout<<p2<<endl;
+    Pacient p6=p2+9.8;
+    cout<<p6<<endl;
+    cout<<p2<<endl;
+    return 0; 
+ }

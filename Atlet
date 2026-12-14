@@ -1,0 +1,229 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include<iostream>
+#include<fstream>
+#include<string>
+#include<cstring>
+#include<vector>
+using namespace std;
+class Atlet{
+    private:
+    static int numarAtleti;
+    const int idAtlet;
+    int numarCurse;
+    char* nume;
+    double* timpi;
+    public: 
+   ///constructor fara parametri
+    Atlet():idAtlet(++numarAtleti){
+        this->numarCurse=0;
+        this->nume=new char[strlen("Necunoscut")+1];
+        strcpy(this->nume, "Necunoscut");
+        this->timpi=nullptr;
+    }
+    ///constructor cu parametri
+    Atlet(const char* nume, int numarCurse, double* timpi):idAtlet(++numarAtleti){
+    if(nume!=nullptr && strlen(nume)>0)
+    {
+        this->nume=new char[strlen(nume)+1];
+        strcpy(this->nume, nume);
+    }
+    else 
+    {
+        this->nume=new char[strlen("Anonim")+1];
+        strcpy(this->nume, "Anonim"); 
+    }
+    if(numarCurse>0 && timpi!=nullptr)
+    {
+        this->numarCurse=numarCurse;
+        this->timpi=new double[numarCurse];
+        for(int i=0;i<numarCurse;i++){
+        if(timpi[i]>0)
+            this->timpi[i]=timpi[i];
+        else
+            this->timpi[i]=1;
+        }
+    }
+    else {
+        this->numarCurse=0;
+        this->timpi=nullptr;
+    }
+    }
+    ///destructor
+    ~Atlet(){
+        delete[] this->nume;
+        delete[] this->timpi;
+    }
+    ///constructor de copiere 
+    Atlet(const Atlet& a):idAtlet(++numarAtleti){
+        this->nume=new char[strlen(a.nume)+1];
+        strcpy(this->nume, a.nume);
+        this->numarCurse=a.numarCurse;
+        if(a.timpi!=nullptr)
+        {
+            this->timpi=new double[a.numarCurse];
+            for(int i=0;i<a.numarCurse;i++)
+            this->timpi[i]=a.timpi[i];
+        }
+        else 
+            this->timpi=nullptr;
+    }
+    ///operator= 
+    Atlet& operator=(const Atlet& a){
+        if(this!=&a)
+        { 
+            delete[] this->nume;
+            delete[] this->timpi;
+            this->nume=new char[strlen(a.nume)+1];
+            strcpy(this->nume, a.nume);
+            this->numarCurse=a.numarCurse;
+            if(a.timpi!=nullptr)
+            {
+                this->timpi=new double[a.numarCurse];
+                for(int i=0;i<a.numarCurse;i++)
+                    this->timpi[i]=a.timpi[i];
+            }
+            else 
+                this->timpi=nullptr;
+        }
+        return* this;
+    }
+    ///operator<<
+    friend ostream& operator<<(ostream& out, const Atlet& a){
+    out<<a.idAtlet<<" - "<<a.nume<<" - "<<a.numarCurse<<" curse: ";
+    double total=0;
+    for(int i=0;i<a.numarCurse;i++){ 
+        out<<" "<<a.timpi[i];
+        total+=a.timpi[i];
+    }
+    out<<" | total: "<<total;
+    return out;
+    }
+    ///operator>>
+    friend istream& operator>>(istream& in, Atlet& a){ 
+        char buffer[100];
+        in>>buffer;
+        delete[] a.nume;
+        a.nume=new char[strlen(buffer)+1];
+        strcpy(a.nume, buffer);
+        in>>a.numarCurse;
+        if(a.numarCurse<0)
+           a.numarCurse=0;
+        delete[] a.timpi;
+        a.timpi=new double[a.numarCurse];
+        for(int i=0;i<a.numarCurse;i++)
+            in>>a.timpi[i];
+        return in;
+    }
+    ///operatorul[]
+    double operator[](int index) const { 
+        if(index<0 || index>=numarCurse)
+          return -1;
+        return timpi[index];
+    }
+    ///operator(); suma timpilor intre doi indecsi
+    double operator()(int st, int dr) const { 
+      if(st<0 || dr>=numarCurse || st>dr)
+        return -1;
+    double suma=0; 
+    for(int i=st; i<=dr;i++)
+       suma+=timpi[i];
+    return suma;
+    }
+    ///cast la double, timpul total
+    operator double() const { 
+        double suma=0;
+        for(int i=0;i<numarCurse;i++)
+           suma+=timpi[i];
+    return suma;
+    }
+    ///operator+=; adauga un timp la sfarsit
+    Atlet& operator+=(double timpNou){ 
+        double* aux=new double[numarCurse+1];
+        for(int i=0;i<numarCurse;i++)
+        aux[i]=timpi[i];
+    if(timpNou>0)
+       aux[numarCurse]=timpNou;
+    else 
+       aux[numarCurse]=1;
+    delete[] this->timpi;
+    timpi=aux;
+    numarCurse++;
+    return *this;
+    }
+    ///operator+; atlet nou, cu timpul adaugat 
+    Atlet operator+(double timpNou) const  {
+        Atlet rez(*this);
+        rez+=timpNou;
+        return rez;
+    }
+    ///operator==
+    bool operator==(const Atlet& a) const { 
+        return strcmp(nume, a.nume)==0 && numarCurse==a.numarCurse;
+    }
+    ///medie() si operator< ; compara dupa media timpilor
+    double medie() const  {
+        if(numarCurse==0)
+           return 0;
+        return(double)(*this)/numarCurse;
+    }
+    bool operator<(const Atlet& a)const { 
+        return medie()<a.medie();
+    }
+    ///operator!; nu are nicio sursa
+    bool operator!() const{
+        return numarCurse==0;
+    }
+};
+int Atlet::numarAtleti=0;
+int main(){
+    double a[]={10.5, -2, 11.2};
+    Atlet a1;
+    cout<<a1<<endl;
+    Atlet a2("Bolt", 3, v);
+    cout<<a2<<endl;
+    Atlet a3("", -2, nullptr);
+    cout<<a3<<endl;
+    Atlet a4=a2;
+    cout<<a4<<endl;
+    Atlet a5;
+    a5=a2;
+    cout<<a5<<endl;
+    a5=a5;
+    cout<<a5<<endl;
+    cin>>a1;
+    cout<<a1<<endl;
+    cout<<"a2[1]= "<<a2[1]<<endl;
+    cout<<"a2[99]= "<<a2[99]<<endl;
+    cout<<"a2(0, 1)= "<<a2(0, 1)<<endl;
+     cout<<"a2(1, 9)= "<<a2(1, 9)<<endl;
+     cout<<"timp total a2= "<<(double)a2<<endl;
+     a2+=11.5;
+     cout<<a2<<endl;
+     Atlet a6=a2+9.8;
+     cout<<a6<<endl;
+     cout<<a2<<endl;
+     if(a4==a5)
+       cout<<"a4 si a5 sunt egali"<<endl;
+     else 
+       cout<<"a4 si a5 nu sunt egali"<<endl;
+     if(a2==a6)
+       cout<<"a2 si a6 sunt egali"<<endl;
+     else 
+       cout<<"a2 si a6 nu sunt egali"<<endl;
+    if (a2 < a6)
+        cout << "a2 are media mai mica decat a6" << endl;
+    else
+        cout << "a2 nu are media mai mica decat a6" << endl;
+     if (!a3)                              
+        cout << "a3 nu are nicio cursa" << endl;
+    else
+        cout << "a3 are curse" << endl;
+
+    if (!a2)                            
+        cout << "a2 nu are nicio cursa" << endl;
+    else
+        cout << "a2 are curse" << endl;
+
+    return 0;
+
+}
